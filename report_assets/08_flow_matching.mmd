@@ -1,0 +1,14 @@
+flowchart TD
+    S(["Start: matchAndNotifyRequest(request)"]) --> M1["ensureCompatibilityLoaded():\nLookup Map&lt;Set&gt; compatibleDonorGroups(blood_group)"]
+    M1 --> M2["Read configurable weights & Top-N from settings table"]
+    M2 --> M3{"request.urgency === 'critical'?"}
+    M3 -->|"Yes"| C1["restrictToCity = false (widen all cities)\nlimit = critical_top_n (default 10)"]
+    M3 -->|"No (urgent/normal)"| C2["restrictToCity = true (same city_id)\nlimit = top_n (default 5)"]
+    C1 --> Q["Query v_eligible_donors:\nactive + available + >=50kg + age 18-60 + >=90d cooldown\nExclude already matched donors + attach 24h & 7d counts"]
+    C2 --> Q
+    Q --> SC["Score Each Candidate:\n+40 Exact Group + 25 Same City / 10 Same Province (Critical)\n+ min(days,180)/180*20 + responseRate/100*15\n- 15 if notified <24h - 10 if declined <7d"]
+    SC --> SORT["Sort DESC by score -> responseRate -> donor_id ASC\nReturn itemized breakdown.reasons"]
+    SORT --> INS["Slice Top-N -> INSERT request_matches ('notified')\n+ INSERT notifications in same transaction"]
+    INS --> ESC{"Declined or Timed Out (30m Crit / 120m Default)?"}
+    ESC -->|"Yes"| NEXT["notifyNextBatch(): mark no_response & rerun for next uncontacted Top-N"]
+    ESC -->|"No / Fulfilled"| E(["End"])

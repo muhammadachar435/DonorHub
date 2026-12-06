@@ -1,0 +1,68 @@
+.error-container {
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.error-badge {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  margin-bottom: 1rem;
+}
+
+.error-badge-401 {
+  background-color: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.error-badge-403 {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.error-badge-404 {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.error-badge-500 {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.error-code {
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-navy);
+  margin-bottom: 0.5rem;
+}
+
+.error-title {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 0.75rem;
+}
+
+.error-description {
+  max-width: 480px;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.error-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}

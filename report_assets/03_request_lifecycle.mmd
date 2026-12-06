@@ -1,0 +1,15 @@
+flowchart LR
+    Req(["Incoming HTTP Request"]) --> P1["1. trust proxy = 1"]
+    P1 --> P2["2. Helmet (CSP, nosniff, ReferrerPolicy)"]
+    P2 --> P3["3. Strict CORS Allow-List (credentials: true)"]
+    P3 --> P4["4. Body Parser (1MB) & Cookie Parser"]
+    P4 --> P5["5. express-session (connect-pg-simple)"]
+    P5 --> P6["6. express-rate-limit (Global / Auth / Login)"]
+    P6 --> P7["7. Winston requestLogger"]
+    P7 --> P8["8. requireAuth + blockedUserCheck"]
+    P8 --> P9["9. requireRole & requireVerifiedHospital"]
+    P9 --> P10["10. verifyCsrf (timingSafeEqual, before Multer)"]
+    P10 --> P11["11. Controller + Zod Schema Validation"]
+    P11 --> P12["12. Service + withTransaction -> Repository"]
+    P12 -->|"Success"| Res(["200/201 JSON Envelope"])
+    P12 -->|"Error next(err)"| Err["13. errorHandler (AppError/Zod/23505 -> safe JSON)"]

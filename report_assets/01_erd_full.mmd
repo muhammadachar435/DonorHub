@@ -1,0 +1,125 @@
+erDiagram
+    CITIES ||--o{ DONORS : "resides in (RESTRICT)"
+    CITIES ||--o{ HOSPITALS : "located in (RESTRICT)"
+    USERS ||--o| DONORS : "1:1 subtype (CASCADE)"
+    USERS ||--o| HOSPITALS : "1:1 subtype (CASCADE)"
+    USERS ||--o{ NOTIFICATIONS : "receives (CASCADE)"
+    USERS ||--o{ AUDIT_LOGS : "performs (SET NULL)"
+    USERS ||--o{ REMEMBER_TOKENS : "holds (CASCADE)"
+    USERS ||--o{ DONATIONS : "verifies (SET NULL)"
+    HOSPITALS ||--o{ BLOOD_REQUESTS : "raises (RESTRICT)"
+    HOSPITALS ||--o{ BLOOD_INVENTORY : "maintains (CASCADE)"
+    BLOOD_REQUESTS ||--o{ REQUEST_MATCHES : "dispatches (CASCADE)"
+    DONORS ||--o{ REQUEST_MATCHES : "matched to (CASCADE)"
+    REQUEST_MATCHES ||--o| DONATIONS : "verified as (RESTRICT)"
+
+    CITIES {
+        serial id PK
+        varchar city_name UK
+        varchar province
+    }
+    USERS {
+        uuid id PK
+        varchar name
+        varchar email UK
+        varchar password_hash
+        user_role role
+        user_status status
+        timestamptz created_at
+    }
+    DONORS {
+        uuid user_id PK,FK
+        varchar cnic UK
+        blood_group_enum blood_group
+        date dob
+        numeric weight_kg
+        int city_id FK
+        varchar phone
+        date last_donation_date
+        boolean is_available
+        varchar photo
+        numeric response_rate
+    }
+    HOSPITALS {
+        uuid user_id PK,FK
+        varchar hospital_name
+        varchar licence_no UK
+        varchar licence_file
+        int city_id FK
+        hospital_verification_status verification_status
+        int trust_score
+        text rejection_reason
+    }
+    BLOOD_REQUESTS {
+        uuid id PK
+        uuid hospital_id FK
+        blood_group_enum blood_group
+        int units_needed
+        int units_fulfilled
+        request_urgency urgency
+        timestamptz required_by
+        text ward_notes
+        request_status status
+        timestamptz created_at
+    }
+    REQUEST_MATCHES {
+        uuid id PK
+        uuid request_id FK
+        uuid donor_id FK
+        numeric score
+        match_status status
+        text decline_reason
+        timestamptz notified_at
+        timestamptz responded_at
+    }
+    DONATIONS {
+        uuid id PK
+        uuid match_id UK,FK
+        int units
+        timestamptz donated_on
+        uuid verified_by FK
+    }
+    BLOOD_INVENTORY {
+        uuid hospital_id PK,FK
+        blood_group_enum blood_group PK
+        int units_available
+        timestamptz updated_at
+    }
+    BLOOD_COMPATIBILITY {
+        blood_group_enum donor_group PK
+        blood_group_enum recipient_group PK
+    }
+    SETTINGS {
+        varchar key PK
+        text value
+    }
+    NOTIFICATIONS {
+        uuid id PK
+        uuid user_id FK
+        text message
+        boolean is_read
+        timestamptz created_at
+    }
+    AUDIT_LOGS {
+        uuid id PK
+        uuid user_id FK
+        varchar action
+        varchar entity
+        varchar entity_id
+        jsonb old_value
+        jsonb new_value
+        varchar ip_address
+        timestamptz created_at
+    }
+    REMEMBER_TOKENS {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash
+        timestamptz expires_at
+        timestamptz created_at
+    }
+    SESSION {
+        varchar sid PK
+        json sess
+        timestamp expire
+    }

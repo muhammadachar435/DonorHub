@@ -1,0 +1,38 @@
+{
+  "name": "donornexa-monorepo",
+  "version": "1.0.0",
+  "description": "DonorNexa - Smart Emergency Blood-Donor Coordination Portal for Pakistan",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start:server": "npm --prefix server start",
+    "test:server": "npm --prefix server run test",
+    "test:client": "npm --prefix client run test",
+    "test:e2e": "playwright test",
+    "build:client": "npm --prefix client run build",
+    "lint:server": "npm --prefix server run lint",
+    "lint:client": "npm --prefix client run lint",
+    "format:server": "npm --prefix server run format",
+    "format:client": "npm --prefix client run format"
+  },
+  "keywords": [
+    "pern-stack",
+    "blood-donation",
+    "emergency-healthcare",
+    "pakistan",
+    "express",
+    "react",
+    "postgresql",
+    "vite"
+  ],
+  "author": "Senior Full-Stack Engineer",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

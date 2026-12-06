@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor Hospital
+    participant API as Express (hospital.routes + verifyCsrf)
+    participant HospSvc as HospitalService
+    participant MatchSvc as MatchingService
+    participant DB as PostgreSQL (withTransaction)
+
+    Hospital->>API: POST /api/hospital/requests
+    API->>HospSvc: createRequest(hospitalId, body, ip)
+    HospSvc->>HospSvc: Zod createRequestSchema (required_by > now, sanitize ward_notes)
+    HospSvc->>DB: BEGIN
+    HospSvc->>DB: lockHospitalForUpdate(hospitalId) [FOR UPDATE]
+    opt urgency == critical
+      HospSvc->>DB: countOpenCriticalByHospital(hospitalId)
+      alt count >= 3
+        HospSvc->>DB: ROLLBACK
+        HospSvc-->>Hospital: 409 Conflict (Max 3 Critical reached)
+      end
+    end
+    HospSvc->>DB: INSERT blood_requests -> createdRequest
+    HospSvc->>MatchSvc: matchAndNotifyRequest(createdRequest, hospital, client)
+    MatchSvc->>MatchSvc: compatibleDonorGroups(blood_group) from Map
+    MatchSvc->>DB: Query settings + v_eligible_donors (widen if critical)
+    MatchSvc->>MatchSvc: scoreCandidate() + sort DESC + slice(Top-N)
+    loop For each selected donor
+      MatchSvc->>DB: INSERT request_matches ('notified') + INSERT notifications
+    end
+    HospSvc->>DB: INSERT audit_logs (CREATE_BLOOD_REQUEST)
+    HospSvc->>DB: COMMIT
+    HospSvc-->>Hospital: 201 Created (request + masked match summary)

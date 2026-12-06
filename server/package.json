@@ -1,0 +1,42 @@
+{
+  "name": "donornexa-server",
+  "version": "1.0.0",
+  "description": "DonorNexa Backend - Emergency Blood-Donor Coordination Portal for Pakistan",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "vitest run --no-file-parallelism",
+    "test:coverage": "vitest run --no-file-parallelism --coverage",
+    "test:watch": "vitest",
+    "lint": "eslint src/ config/ tests/",
+    "lint:fix": "eslint src/ config/ tests/ --fix",
+    "format": "prettier --write \"**/*.{js,json,md}\""
+  },
+  "dependencies": {
+    "bcrypt": "6.0.0",
+    "connect-pg-simple": "10.0.0",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.6",
+    "dotenv": "16.6.1",
+    "express": "4.22.3",
+    "express-rate-limit": "7.5.1",
+    "express-session": "1.19.0",
+    "file-type": "22.3.0",
+    "helmet": "8.3.0",
+    "multer": "1.4.5-lts.2",
+    "node-cron": "4.6.0",
+    "pg": "8.23.1",
+    "winston": "3.19.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "nodemon": "3.1.11",
+    "prettier": "3.10.1",
+    "supertest": "7.3.2",
+    "vitest": "5.1.2"
+  }
+}

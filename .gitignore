@@ -1,0 +1,17 @@
+# Environment & Secrets (NEVER commit .env files)
+.env
+.env.*
+!.env.example
+
+# Dependencies & Build Artifacts
+node_modules/
+client/dist/
+coverage/
+
+# Runtime Uploads & Logs (stored outside public web root)
+server/uploads/licenses/*
+!server/uploads/licenses/.gitkeep
+server/uploads/photos/*
+!server/uploads/photos/.gitkeep
+server/logs/*
+!server/logs/.gitkeep

@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor User
+    participant React as React SPA (Login + AuthContext)
+    participant Express as Express (auth.routes -> csrf/rateLimit)
+    participant Auth as AuthService + AuthController
+    participant DB as PostgreSQL (users, session, remember_tokens, audit_logs)
+
+    User->>React: Open /login
+    React->>Express: GET /api/auth/csrf
+    Express-->>React: { csrfToken, authenticated: false }
+    User->>React: Submit email + password (+ remember_me)
+    React->>Express: POST /api/auth/login (X-CSRF-Token)
+    Express->>Express: loginRateLimiter (5/15m) + verifyCsrf (timingSafeEqual)
+    Express->>Auth: loginSchema.parse(body) -> AuthService.login()
+    Auth->>DB: findByEmail(email)
+    alt User not found
+      Auth->>Auth: Dummy bcrypt.compare() timing-defense + LOGIN_FAILURE
+      Auth-->>React: 401 "Invalid email or password"
+    else Blocked account
+      Auth->>DB: INSERT audit_logs (LOGIN_BLOCKED)
+      Auth-->>React: 403 Forbidden
+    else Valid credentials
+      Auth->>Auth: bcrypt.compare(password, hash)
+      Auth->>DB: INSERT audit_logs (LOGIN_SUCCESS) + optional SHA-256 remember_token
+      Auth->>Auth: req.session.regenerate() + getOrCreateCsrfToken(req)
+      Auth->>DB: Persist PgSession row (donornexa.sid)
+      Auth-->>React: 200 { user, csrfToken } + HttpOnly Cookies
+    end

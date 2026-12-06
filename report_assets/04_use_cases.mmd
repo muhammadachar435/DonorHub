@@ -1,0 +1,22 @@
+flowchart LR
+    Guest(["Public Guest"])
+    Donor(["Voluntary Donor"])
+    Hospital(["Verified Hospital"])
+    Admin(["System Admin"])
+    Guest --> UC1["View Platform Stats & Open Emergencies (Zero PII)"]
+    Guest --> UC2["Register Donor / Hospital (PDF Licence)"]
+    Guest --> UC3["Login / Logout"]
+    Donor --> UC3
+    Donor --> UC4["Update Profile, Photo & Availability"]
+    Donor --> UC5["View Eligibility, Cooldown & Milestone Badges"]
+    Donor --> UC6["Accept / Decline Emergency Match"]
+    Hospital --> UC3
+    Hospital --> UC7["View Pending Notice / Own Profile & Licence"]
+    Hospital --> UC8["Broadcast Request (Max 3 Open Critical)"]
+    Hospital --> UC9["Inspect Ranked Donors & Reveal Accepted Phone"]
+    Hospital --> UC10["Record Donation (+Inventory), Close / Cancel"]
+    Admin --> UC3
+    Admin --> UC11["Verify / Reject Hospitals & Stream PDF"]
+    Admin --> UC12["Moderate Users (Block / Unblock)"]
+    Admin --> UC13["Manage Cities & System Settings"]
+    Admin --> UC14["View 8-Week Analytics, Audit Logs & Export CSV"]

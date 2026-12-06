@@ -1,0 +1,9 @@
+flowchart TB
+    Root["DonorNexa Monorepo (npm workspaces)"]
+    Root --> C["client/ (React 18.3 + Vite Port 5173)"]
+    Root --> S["server/ (Express ESM Port 5000)"]
+    Root --> Q["sql/ (PostgreSQL 18 DDL, Seeds & Dump)"]
+    Root --> E["e2e/ (Playwright Full Lifecycle TC-50)"]
+    Root --> D["docs/ & SECURITY.md & report_assets/"]
+    S --> PG[("PostgreSQL 18 Port 5432\ndatabases: donornexa & donornexa_test")]
+    S --> Up["Private Local Disk\nuploads/licenses/ & uploads/photos/"]

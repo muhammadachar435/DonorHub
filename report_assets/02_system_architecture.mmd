@@ -1,0 +1,17 @@
+flowchart TB
+    Client["React 18.3 + Vite SPA\nAxios + AuthContext + LocaleContext + NotificationBell (30s poll)"]
+    subgraph Server["Node.js + Express Backend (server/src)"]
+      MW["Security Middleware Pipeline\nHelmet CSP -> CORS -> JSON(1MB) -> PgSession -> RateLimit -> RequestLogger -> Auth/RBAC -> CSRF"]
+      Routes["REST Routers\n/health, /auth, /public, /donor, /hospital, /admin, /notifications"]
+      Ctrls["Controllers (BaseController)\nAuth, Donor, Hospital, Admin, Public, Notification, Health"]
+      Svcs["Service Layer\nAuth, Donor, Hospital, Matching, Allocation, Admin, Audit, Notification, Public"]
+      Repos["12 Repositories\nParameterised pg SQL ($1..$N) + Sort Whitelists"]
+      Cron["ExpiryJob (node-cron)\nEvery minute (Asia/Karachi) + Advisory Lock + Escalation"]
+      Logs["Winston Logger + File Storage\nlogs/combined.log, logs/error.log, uploads/licenses (private), uploads/photos"]
+    end
+    DB[("PostgreSQL 18 (3NF)\n14 Tables + v_eligible_donors + 3 Triggers + connect-pg-simple session")]
+    Client <-->|"HTTPS/JSON + Session Cookie + X-CSRF-Token"| MW
+    MW --> Routes --> Ctrls --> Svcs --> Repos <-->|"pg Pool (max 20) + withTransaction"| DB
+    Cron --> Svcs
+    Cron <-->|"pg_try_advisory_xact_lock + SKIP LOCKED"| DB
+    Ctrls --> Logs

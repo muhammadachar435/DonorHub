@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor Donor1 as Donor 1 (Concurrent)
+    actor Donor2 as Donor 2 (Concurrent)
+    participant Alloc as AllocationService.acceptMatch()
+    participant DB as PostgreSQL (withTransaction)
+
+    par Concurrent Accepts
+      Donor1->>Alloc: POST /api/donor/matches/:id1/accept
+    and
+      Donor2->>Alloc: POST /api/donor/matches/:id2/accept
+    end
+    Alloc->>DB: BEGIN (Donor 1 arrives first)
+    Alloc->>DB: SELECT request_id FROM request_matches WHERE id = id1
+    Alloc->>DB: SELECT ... FROM blood_requests WHERE id = reqId FOR UPDATE (Lock 1)
+    Note over DB,Alloc: Donor 2 waits here on blood_requests FOR UPDATE lock
+    Alloc->>DB: SELECT ... FROM request_matches WHERE id = id1 FOR UPDATE (Lock 2)
+    Alloc->>Alloc: Check donor ownership, status=open, deadline>now, units_fulfilled < units_needed, match=notified
+    Alloc->>DB: UPDATE request_matches SET status='accepted'
+    Alloc->>DB: UPDATE blood_requests SET units_fulfilled += 1, status='fulfilled' (if full)
+    opt Request Now Fulfilled
+      Alloc->>DB: UPDATE remaining 'notified' matches SET status='no_response'
+    end
+    Alloc->>DB: INSERT audit_logs (ACCEPT_MATCH) + notification for hospital
+    Alloc->>DB: COMMIT (Releases locks)
+    Alloc-->>Donor1: 200 OK Match Accepted
+    Note over DB,Alloc: Donor 2 resumes lock, reads units_fulfilled == units_needed
+    Alloc->>DB: ROLLBACK
+    Alloc-->>Donor2: 409 Conflict "Request already fulfilled"

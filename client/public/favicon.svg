@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="DonorNexa">
+  <rect width="32" height="32" rx="8" fill="#c81e1e"/>
+  <path d="M16 5.5C16 5.5 8.5 14 8.5 19.25C8.5 23.39 11.86 26.75 16 26.75C20.14 26.75 23.5 23.39 23.5 19.25C23.5 14 16 5.5 16 5.5Z" fill="#ffffff"/>
+  <path d="M14.75 15.5V18H12.25V20.5H14.75V23H17.25V20.5H19.75V18H17.25V15.5H14.75Z" fill="#c81e1e"/>
+</svg>

@@ -1,0 +1,16 @@
+stateDiagram-v2
+    state "blood_requests.status Lifecycle" as Req {
+      [*] --> open : Hospital creates request
+      open --> fulfilled : units_fulfilled == units_needed
+      open --> closed : Hospital PATCH /close (0 penalty)
+      open --> cancelled : Hospital PATCH /cancel (-5 trust_score)
+      open --> expired : ExpiryJob required_by passed
+    }
+    state "request_matches.status Lifecycle" as Match {
+      [*] --> notified : MatchingService Top-N / notifyNextBatch
+      notified --> accepted : Donor POST /accept (FOR UPDATE)
+      notified --> declined : Donor POST /decline (+reason)
+      notified --> no_response : ExpiryJob timeout / Request expired or fulfilled
+      accepted --> donated : Hospital POST /donations (trg_update_last_donation)
+      notified --> donated : Direct walk-in verification by hospital
+    }
